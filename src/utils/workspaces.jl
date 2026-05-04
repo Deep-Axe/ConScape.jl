@@ -164,7 +164,13 @@ function cleanup!(ws::Workspaces)
         finalize(w)
     end
     for path in ws.mmap_paths
-        isfile(path) && rm(path)
+        if isfile(path)
+            try
+                rm(path; force=true)
+            catch e
+                e isa Base.IOError || rethrow()
+            end
+        end
     end
     empty!(ws.mmap_paths)
     return nothing

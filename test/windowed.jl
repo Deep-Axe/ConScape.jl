@@ -87,6 +87,16 @@ end
     end |> all
 end
 
+@testset "threaded matches single-threaded" begin
+    wp_single = WindowedProblem(problem; buffer=10, centersize=5, threaded=false)
+    wp_threaded = WindowedProblem(problem; buffer=10, centersize=5, threaded=true)
+    r_single = solve(wp_single, rast)
+    r_threaded = solve(wp_threaded, rast)
+    compare(a, b) = isnan(a) && isnan(b) || isapprox(a, b; atol=1e-10)
+    @test all(compare.(r_single.fh, r_threaded.fh))
+    @test all(compare.(r_single.betm, r_threaded.betm))
+end
+
 
 # BatchProblem writes files to disk and mosaics to RasterStack
 @testset "batch problem matches windowed problem" begin

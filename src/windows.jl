@@ -149,6 +149,16 @@ end
 
 function _cleanup_windowed_init!(wi::WindowedInit)
     cleanup!(mat_workspaces(wi))
+    
+    # Clean up channel pool workspaces if present
+    ch = workspace_channel(wi)
+    if !isnothing(ch)
+        while isready(ch)
+            ws = take!(ch)
+            cleanup!(mat_workspaces(ws))
+        end
+    end
+    
     return nothing
 end
 
